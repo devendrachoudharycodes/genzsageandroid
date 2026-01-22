@@ -63,6 +63,7 @@ dependencies {
     //crypto tink
     // Source: https://mvnrepository.com/artifact/com.google.crypto.tink/tink
     implementation(libs.tink)
+    implementation(libs.tink.android)
 
     //datastore
     // Source: https://mvnrepository.com/artifact/androidx.datastore/datastore-preferences
