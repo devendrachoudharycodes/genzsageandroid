@@ -54,7 +54,7 @@ dependencies {
 
     // Kotlin Serialization
     implementation(libs.kotlinx.serialization.json)
-    implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
+    implementation(libs.retrofit2.kotlinx.serialization.converter)
 
     // Hilt
     implementation(libs.hilt.android)
@@ -62,11 +62,11 @@ dependencies {
 
     //crypto tink
     // Source: https://mvnrepository.com/artifact/com.google.crypto.tink/tink
-    implementation("com.google.crypto.tink:tink:1.20.0")
+    implementation(libs.tink)
 
     //datastore
     // Source: https://mvnrepository.com/artifact/androidx.datastore/datastore-preferences
-    implementation("androidx.datastore:datastore-preferences:1.2.0")
+    implementation(libs.androidx.datastore.preferences)
 
     // AndroidX / Compose
     implementation(libs.androidx.core.ktx)

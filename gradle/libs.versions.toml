@@ -1,5 +1,6 @@
 [versions]
 agp = "8.13.2"
+datastorePreferences = "1.2.0"
 kotlin = "2.0.21"
 
 coreKtx = "1.10.1"
@@ -14,15 +15,18 @@ composeBom = "2024.09.00"
 retrofit = "3.0.0"
 okhttp = "4.12.0"
 okio = "3.9.0"
+retrofit2KotlinxSerializationConverter = "1.0.0"
 serialization = "1.7.3"
 
 ksp = "2.0.21-1.0.28"
 hilt = "2.55"
+tink = "1.20.0"
 
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 
+androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -48,6 +52,8 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
+retrofit2-kotlinx-serialization-converter = { module = "com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter", version.ref = "retrofit2KotlinxSerializationConverter" }
+tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
 
 
 [plugins]
