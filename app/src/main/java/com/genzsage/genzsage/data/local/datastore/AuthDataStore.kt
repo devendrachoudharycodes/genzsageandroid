@@ -1,4 +1,4 @@
-package com.genzsage.genzsage.core.datastore
+package com.genzsage.genzsage.data.local.datastore
 
 import android.content.Context
 import androidx.datastore.core.DataStore

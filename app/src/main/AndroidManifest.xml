@@ -11,7 +11,7 @@
         android:name=".GenZSageAndroidApp"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.GenZSage">
+        android:theme="@style/Theme.SplashOnStart">
         <activity
             android:name=".MainActivity"
             android:exported="true"

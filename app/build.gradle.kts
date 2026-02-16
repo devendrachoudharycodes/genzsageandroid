@@ -1,3 +1,5 @@
+import com.android.build.gradle.internal.generators.BuildConfigData
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,6 +8,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
 
 android {
     namespace = "com.genzsage.genzsage"
@@ -58,12 +61,23 @@ dependencies {
 
     // Hilt
     implementation(libs.hilt.android)
+//    implementation(libs.androidx.navigation.runtime.ktx)
     ksp(libs.hilt.compiler)
 
+
+    implementation(libs.hilt.navigation.compose)
+
+    //lib phonnumber validator
+    implementation("com.googlecode.libphonenumber:libphonenumber:9.0.23")
+
+    //Navigation compose
+    // Source: https://mvnrepository.com/artifact/androidx.navigation/navigation-compose
+    implementation("androidx.navigation:navigation-compose:2.9.6")
     //crypto tink
-    // Source: https://mvnrepository.com/artifact/com.google.crypto.tink/tink
-    implementation(libs.tink)
     implementation(libs.tink.android)
+
+    //SplshScreen
+    implementation("androidx.core:core-splashscreen:1.0.1")
 
     //datastore
     // Source: https://mvnrepository.com/artifact/androidx.datastore/datastore-preferences
