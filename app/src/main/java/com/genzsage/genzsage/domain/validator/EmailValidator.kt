@@ -1,38 +1,25 @@
 package com.genzsage.genzsage.domain.validator
 
+import javax.inject.Inject
 
 
-import android.util.Patterns
+class EmailValidator @Inject constructor() : InputValidator {
 
-object EmailValidator {
-
-    data class EmailValidationResult(
-        val isValid: Boolean,
-        val normalizedEmail: String? = null,
-        val error: String? = null
-    )
-
-    fun validate(rawEmail: String?): EmailValidationResult {
-        if (rawEmail.isNullOrBlank()) {
-            return EmailValidationResult(
-                isValid = false,
-                error = "Email address cannot be empty."
-            )
+    override fun validateInput(input: String?, errorMsg: String): ValidationResult {
+        if (input.isNullOrBlank()) {
+            // Consider passing a localized string resource ID here instead
+            return ValidationResult.Invalid("Field cannot be empty")
         }
 
-        val trimmed = rawEmail.trim()
+        val trimmed = input.trim()
 
-        return if (Patterns.EMAIL_ADDRESS.matcher(trimmed).matches()) {
-            // normalize email to lowercase for consistent storage
-            EmailValidationResult(
-                isValid = true,
-                normalizedEmail = trimmed.lowercase()
-            )
+        // Improved Regex for Unit Testing (works without Android SDK)
+        val emailPattern = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$".toRegex()
+
+        return if (trimmed.matches(emailPattern)) {
+            ValidationResult.Valid
         } else {
-            EmailValidationResult(
-                isValid = false,
-                error = "Invalid email address format."
-            )
+            ValidationResult.Invalid(errorMsg)
         }
     }
 }

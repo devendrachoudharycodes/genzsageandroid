@@ -18,30 +18,58 @@ class RegistrationViewModel @Inject constructor(
     private val registerSageUseCase: RegisterSageUseCase
 ) : ViewModel() {
 
-
+    private val _uiState=MutableStateFlow<RegistrationState>(RegistrationState())
+    val uiState=_uiState.asStateFlow()
 
     fun checkAvailability() {
         viewModelScope.launch {
-
+            _uiState.update { it.copy(isLoading = true) }
             // We assume UseCase returns a Result wrapper and handles IO dispatching internally
-            checkAvailabilityUseCase()
+            checkAvailabilityUseCase(uiState.value.regsisterSageState)
                 .onSuccess {
-                }
+                    clearErrors()
+                    _uiState.update{it->
+                        it.copy(regsitrationStep = RegistrationStep.SECURITY)
+                    }}
                 .onFailure { error ->
-
+                    _uiState.update {
+                        registrationState -> registrationState.copy(credentialError = error.message)
+                    }
                 }
+            _uiState.update { it.copy(isLoading = false) }
+
         }
     }
+
+    fun securitySet(){
+        _uiState.update { it.copy(regsitrationStep = RegistrationStep.PERSONAL) }
+    }
+
 
     fun registerSage() {
         viewModelScope.launch {
+            _uiState.update { it -> it.copy(isLoading = true) }
 
-            registerSageUseCase.register()
+            registerSageUseCase.register(_uiState.value.regsisterSageState)
                 .onSuccess {
+                    clearErrors()
+                    _uiState.update {
+                        it -> it.copy(regsitrationStep = RegistrationStep.SUCCESSFUL)
+                    }
                 }
                 .onFailure { error ->
-
+                    _uiState.update {
+                        registrationState -> registrationState.copy(personalError = error.message)
+                    }
                 }
+            _uiState.update { it -> it.copy(isLoading = false) }
+        }
+    }
+
+    fun clearErrors(){
+        _uiState.update {
+            it -> it.copy(credentialError = null, securityError = null, personalError = null)
         }
     }
 }
+

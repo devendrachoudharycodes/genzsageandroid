@@ -9,16 +9,16 @@ data class RegistrationState(
     // Error Handling (One for each step as requested)
     val credentialError: String? = null,
     val securityError: String? = null,
-    val personalError: String? = null
-
-)
+    val personalError: String? = null,
+    )
 
 
 
 enum class RegistrationStep {
     CREDENTIAL,
     SECURITY,
-    PERSONAL
+    PERSONAL,
+    SUCCESSFUL
 }
 
 

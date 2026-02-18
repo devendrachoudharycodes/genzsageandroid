@@ -1,17 +1,20 @@
 package com.genzsage.genzsage.domain.validator
 
-object IdentityValidator {
-    data class IdentityValidationResult(
-    val isValid: Boolean,
-    val normalizedIdentity: String? = null,
-    val error: String? = null
-    )
+import javax.inject.Inject
 
-    fun validate(rawIdentity: String?): IdentityValidationResult {
-        if(rawIdentity ==null || rawIdentity.isBlank()){
-            return IdentityValidationResult(false,null,"Identity cannot be empty")
+class IdentityValidator @Inject constructor() : InputValidator {
+
+    override fun validateInput(input: String?, errorMsg: String): ValidationResult {
+        // 1. Check for null or blank
+        if (input.isNullOrBlank()) {
+            return ValidationResult.Invalid("Identity cannot be empty")
         }
-        val trimmed = rawIdentity?.trim()
-        return IdentityValidationResult(true, trimmed,null)
+
+        // 2. Normalize the input (Trim whitespace)
+        val trimmed = input.trim()
+
+        // 3. Return Valid with the normalized data
+        // This 'data' field will be your clean string for the API/Database
+        return ValidationResult.Valid
     }
 }

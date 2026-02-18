@@ -6,53 +6,61 @@ import com.genzsage.genzsage.domain.repository.AuthRepository
 import com.genzsage.genzsage.domain.validator.EmailValidator
 import com.genzsage.genzsage.domain.validator.IdentityValidator
 import com.genzsage.genzsage.domain.validator.PhoneNumberValidator
+import com.genzsage.genzsage.domain.validator.ValidationResult
 import javax.inject.Inject
 
-// 1. Define specific validation failures so the UI knows WHAT to highlight
-sealed class ValidationResult {
-    data object Success : ValidationResult()
-    data class Failure(val type: ValidationErrorType, val message: String) : ValidationResult()
+// Define the error types for the UI to handle
+enum class ValidationErrorType {
+    EMAIL, PHONE, IDENTITY
 }
 
-enum class ValidationErrorType {
-    EMAIL, PHONE, IDENTITY, UNKNOWN
-}
+// Custom Exception to carry the Field Type back to the ViewModel
+class ValidationException(
+    val errorType: ValidationErrorType,
+    override val message: String
+) : Exception(message)
 
 class CheckAvailabilityUseCase @Inject constructor(
-    private val repository: AuthRepository
+    private val repository: AuthRepository,
+    // Inject instances of your validators
+    private val emailValidator: EmailValidator,
+    private val phoneValidator: PhoneNumberValidator,
+    private val identityValidator: IdentityValidator
 ) {
     suspend operator fun invoke(request: RegisterSageState): Result<Boolean> {
-        // 2. Fail Fast: Return the *first* specific error encountered
-        // Ideally, collect ALL errors in a list if you want to show multiple red boxes at once.
 
-        val emailResult = EmailValidator.validate(request.email)
-        if (!emailResult.isValid) {
+        // 1. Validate Email
+        val emailResult = emailValidator.validateInput(request.email, "Invalid Email Address")
+        if (emailResult is ValidationResult.Invalid) {
             return Result.failure(
-                ValidationException(ValidationErrorType.EMAIL, emailResult.error!!)
+                ValidationException(ValidationErrorType.EMAIL, emailResult.error)
             )
         }
 
-        val phoneResult = PhoneNumberValidator.validate(request.phoneNumber)
-        if (!phoneResult.isValid) {
+        // 2. Validate Phone
+        // Note: Assuming validateInput takes (input, errorMsg)
+        val phoneResult = phoneValidator.validateInput(request.phoneNumber, "Invalid Phone Number")
+        if (phoneResult is ValidationResult.Invalid) {
             return Result.failure(
-                ValidationException(ValidationErrorType.PHONE, phoneResult.error!!)
+                ValidationException(ValidationErrorType.PHONE, phoneResult.error)
             )
         }
 
-        val identityResult = IdentityValidator.validate(request.identity)
-        if (!identityResult.isValid) {
+        // 3. Validate Identity
+        val identityResult = identityValidator.validateInput(request.identity, "Identity cannot be empty")
+        if (identityResult is ValidationResult.Invalid) {
             return Result.failure(
-                ValidationException(ValidationErrorType.IDENTITY, identityResult.error!!)
+                ValidationException(ValidationErrorType.IDENTITY, identityResult.error)
             )
         }
 
-        // 3. Network Call
+        // 4. Network Call (Only runs if all validations pass)
         return try {
             repository.checkIfAvailable(
                 SageAvailabilityRequest(
                     email = request.email,
                     identity = request.identity,
-                    phoneNumber = request.phoneNumber,
+                    phoneNumber = request.phoneNumber, // You might want to use formatted number if available
                     country = request.country
                 )
             )
@@ -61,9 +69,3 @@ class CheckAvailabilityUseCase @Inject constructor(
         }
     }
 }
-
-// Custom Exception to carry the Field Type back to the ViewModel
-class ValidationException(
-    val errorType: ValidationErrorType,
-    override val message: String
-) : Exception(message)
